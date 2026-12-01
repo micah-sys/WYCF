@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WYCF Social Rebus Challenge</title>
+
+<style>
+:root {
+    --navy:#07152f;
+    --blue:#2563eb;
+    --gold:#fbbf24;
+    --coral:#fb7185;
+    --ink:#172033;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    min-height:100vh;
+    font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;
+    color:white;
+    background:
+        radial-gradient(circle at 10% 10%,#193b70,transparent 35%),
+        radial-gradient(circle at 90% 20%,#34245f,transparent 30%),
+        linear-gradient(135deg,#061329,#0b1e3e 55%,#102b50);
+}
+
+button,input { font:inherit; }
+
+.app {
+    width:min(1080px,94vw);
+    margin:28px auto;
+}
+
+.brand {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.logo {
+    font-size:clamp(1.4rem,3vw,2.2rem);
+    font-weight:1000;
+    letter-spacing:-1px;
+}
+
+.logo .w { color:#fbbf24; }
+.logo .y { color:#22d3ee; }
+.logo .c { color:#fb7185; }
+.logo .f { color:#a78bfa; }
+
+.logo .social {
+    color:white;
+    font-size:.85em;
+}
+
+.tag {
+    background:#ffffff12;
+    border:1px solid #ffffff35;
+    border-radius:999px;
+    padding:9px 14px;
+    font-size:.8rem;
+    font-weight:800;
+    color:#fbbf24;
+}
+
+.panel {
+    background: linear-gradient(120deg, indigo, black);
+    color:var(--ink);
+    border-radius:28px;
+    padding:clamp(20px,4vw,42px);
+    box-shadow:0 20px 55px goldenrod;
+    overflow:hidden;
+}
+
+h1 {
+    font-size:clamp(2rem,5vw,3.7rem);
+    line-height:1.02;
+    color:var(--navy);
+    letter-spacing:-2px;
+}
+
+.lead {
+    color:#64748b;
+    max-width:650px;
+    line-height:1.7;
+}
+
+.setup-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    margin:26px 0;
+}
+
+.field {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    font-weight:800;
+    color:#b8860b;
+}
+
+.field input {
+    width:100%;
+    padding:14px;
+    border:2px solid #e2e8f0;
+    border-radius:14px;
+    outline:none;
+}
+
+.field input:focus { border-color:var(--blue); }
+
+.full { grid-column:1/-1; }
+
+.hint {
+    font-size:.85rem;
+    color:#b8860b;
+    font-weight:600;
+}
+
+.primary,.secondary {
+    border:0;
+    border-radius:14px;
+    padding:13px 20px;
+    font-weight:900;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.primary {
+    background:linear-gradient(100deg,#2563eb,#7c3aed);
+    color:white;
+    box-shadow:0 9px 20px #4f46e533;
+}
+
+.secondary {
+    background:linear-gradient(100deg,#50357e,#3B9564);
+    color:white;
+}
+
+.primary:hover,.secondary:hover {
+    transform:translateY(-2px);
+    filter:brightness(1.1);
+}
+
+button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.setup-foot {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.feature-row {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:22px;
+}
+
+.feature {
+    background:violet;
+    color:black;
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:700;
+}
+
+.hidden { display:none!important; }
+
+/* GAME HEADER */
+
+.game-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+}
+
+.scoreline {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.team-chip {
+    padding:10px 14px;
+    border-radius:12px;
+    background:violet;
+    color:#2563eb;
+    font-weight:900;
+}
+
+.team-chip.active {
+    background:#172554;
+    color:white;
+}
+
+.timer {
+    font-variant-numeric:tabular-nums;
+    font-weight:1000;
+    font-size:1.3rem;
+    color:navy;
+    background:#fff1f2;
+    padding:9px 14px;
+    border-radius:12px;
+    min-width:92px;
+    text-align:center;
+}
+
+/* GAME STAGE */
+
+.stage {
+    min-height:440px;
+    border:5px solid violet;
+    border-radius:250px;
+    background:indigo;
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:clamp(18px,4vw,38px);
+    position:relative;
+    overflow:hidden;
+    perspective:1000px;
+    transform-origin:center;
+}
+
+.stage:before,.stage:after {
+    content:"✦";
+    position:absolute;
+    color:#fbbf24;
+    font-size:2.3rem;
+    opacity:.7;
+    pointer-events:none;
+}
+
+.stage:before { top:18px;left:22px; }
+.stage:after { right:22px;bottom:18px; }
+
+/* 1. NEXT PUZZLE SHOOTS IN FROM RIGHT */
+
+.stage.slide-in {
+    animation:bulletIn .65s cubic-bezier(.15,.85,.25,1) both;
+}
+
+@keyframes bulletIn {
+    0% {
+        transform:translateX(120%) scale(.65) skewX(-14deg);
+        opacity:0;
+        filter:blur(9px);
+    }
+    65% {
+        transform:translateX(-4%) scale(1.04);
+        opacity:1;
+        filter:blur(1px);
+    }
+    100% {
+        transform:translateX(0) scale(1) skewX(0);
+        opacity:1;
+        filter:blur(0);
+    }
+}
+
+/* 2. PUZZLE JUMPS TOWARDS VIEWER */
+
+.stage.jump-out {
+    animation:jumpOut .65s cubic-bezier(.2,.8,.3,1) forwards;
+}
+
+@keyframes jumpOut {
+    0% {
+        transform:scale(1) translateZ(0);
+        opacity:1;
+        filter:blur(0);
+    }
+    60% {
+        transform:scale(1.18) translateZ(100px);
+        opacity:1;
+    }
+    100% {
+        transform:scale(1.65) translateZ(200px);
+        opacity:0;
+        filter:blur(5px);
+    }
+}
+
+/* 3. COLORFUL 3D ANSWER */
+
+.answer-screen {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+}
+
+.answer-heading {
+    font-size:clamp(1.2rem,3vw,2rem);
+    font-weight:1000;
+    color:#64748b;
+    letter-spacing:3px;
+    text-transform:uppercase;
+}
+
+.answer-text {
+    font-size:clamp(2.2rem,7vw,5rem);
+    font-weight:1000;
+    text-transform:uppercase;
+    overflow-wrap:anywhere;
+    max-width:100%;
+    background:linear-gradient(
+        120deg,
+        #ff0080,
+        #7928ca,
+        #007cf0,
+        #00dfd8,
+        #f59e0b
+    );
+    background-size:300% 300%;
+    background-clip:text;
+    -webkit-background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    text-shadow:5px 7px 0 #1e293b25;
+    filter:drop-shadow(0 12px 5px #17255455);
+}
+
+.stage.answer-show .answer-text {
+    animation:
+        answerPop .65s cubic-bezier(.15,1.5,.4,1) both,
+        rainbow 2s linear infinite;
+}
+
+@keyframes answerPop {
+    0% {
+        transform:scale(.1) rotateX(70deg);
+        opacity:0;
+    }
+    70% {
+        transform:scale(1.18) rotateX(-8deg);
+        opacity:1;
+    }
+    100% {
+        transform:scale(1) rotateX(0);
+        opacity:1;
+    }
+}
+
+@keyframes rainbow {
+    0% { background-position:0% 50%; }
+    100% { background-position:300% 50%; }
+}
+
+/* 4. ANSWER TURNS INTO A 3D BOX AND DROPS DOWN */
+
+.stage.answer-out {
+    transform-style:preserve-3d;
+    transform-origin:center center;
+    animation:boxTurnDrop .95s cubic-bezier(.65,0,.35,1) forwards;
+}
+
+@keyframes boxTurnDrop {
+    0% {
+        transform:perspective(1200px) rotateX(0deg) rotateY(0deg)
+                  scale(1) translateY(0);
+        opacity:1;
+        filter:blur(0);
+    }
+    35% {
+        transform:perspective(1200px) rotateX(18deg) rotateY(35deg)
+                  scale(.88) translateY(-12px);
+        opacity:1;
+        filter:blur(0);
+    }
+    70% {
+        transform:perspective(1200px) rotateX(68deg) rotateY(135deg)
+                  scale(.58,.48) translateY(45px);
+        opacity:.85;
+        filter:blur(2px);
+    }
+    100% {
+        transform:perspective(1200px) rotateX(90deg) rotateY(220deg)
+                  scale(.18,.12) translateY(260px);
+        opacity:0;
+        filter:blur(8px);
+    }
+}
+
+/* 5. NEXT PUZZLE ROLLS DOWN FROM ABOVE IN 3D */
+
+.stage.roll-in {
+    transform-style:preserve-3d;
+    transform-origin:top center;
+    animation:rollFromTop 1.05s cubic-bezier(.2,.8,.25,1) both;
+}
+
+@keyframes rollFromTop {
+    0% {
+        transform:perspective(1200px) translateY(-115%) rotateX(-78deg)
+                  rotateY(-12deg) scale(.82);
+        opacity:0;
+        filter:blur(8px);
+    }
+    55% {
+        transform:perspective(1200px) translateY(8%) rotateX(12deg)
+                  rotateY(3deg) scale(1.02);
+        opacity:1;
+        filter:blur(1px);
+    }
+    78% {
+        transform:perspective(1200px) translateY(-2%) rotateX(-4deg)
+                  rotateY(0deg) scale(1);
+        opacity:1;
+        filter:blur(0);
+    }
+    100% {
+        transform:perspective(1200px) translateY(0) rotateX(0deg)
+                  rotateY(0deg) scale(1);
+        opacity:1;
+        filter:blur(0);
+    }
+}
+
+/* PUZZLE CONTENT */
+
+.round-label {
+    font-size:.85rem;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    font-weight:1000;
+    color:cyan;
+}
+
+.team-title {
+    font-size:clamp(1.4rem,3vw,2.2rem);
+    font-weight:1000;
+    color:greenyellow;
+    margin:10px 0 20px;
+}
+
+.puzzle {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(14px,3vw,32px);
+    flex-wrap:wrap;
+    max-width:100%;
+}
+
+.clue {
+    min-width:190px;
+    min-height:210px;
+    padding:18px;
+    border:2px solid cyan;
+    border-radius:20px;
+    background:#1e293b;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    box-shadow:0 12px 25px #0f172a30;
+}
+
+.clue img {
+    width:clamp(300px,22vw,210px);
+    height:clamp(250px,22vw,210px);
+    object-fit:contain;
+    display:block;
+}
+
+.clue small {
+    font-weight:800;
+    color:#fbbf24;
+}
+
+.plus {
+    font-size:2.2rem;
+    font-weight:1000;
+    color:#f59e0b;
+}
+
+.answer-hint {
+    margin-top:22px;
+    color:greenyellow;
+    font-weight:700;
+}
+
+/* CONTROLS */
+
+.game-controls {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:18px;
+}
+
+.controls-right {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.progress {
+    height:9px;
+    background:#e2e8f0;
+    border-radius:99px;
+    overflow:hidden;
+    margin-top:18px;
+}
+
+.progress>div {
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#f59e0b,#ec4899,#6366f1);
+    transform-origin:left;
+    transition:transform .3s linear;
+}
+
+/* INTRO AND END */
+
+.intro-mark {
+    font-size:clamp(4rem,12vw,7rem);
+    margin:12px;
+}
+
+.intro-title {
+    font-size:clamp(2rem,5vw,3.5rem);
+    font-weight:1000;
+    color:var(--navy);
+}
+
+.intro-sub {
+    color:#64748b;
+    font-size:1.1rem;
+}
+
+.end-screen {
+    text-align:center;
+}
+
+.end-screen .intro-mark { font-size:5rem; }
+
+.final-count {
+    color:#64748b;
+    font-weight:800;
+    margin:15px 0 25px;
+}
+
+@media(max-width:650px) {
+    .setup-grid { grid-template-columns:1fr; }
+    .full { grid-column:auto; }
+    .stage { min-height:360px; }
+    .clue {
+        min-width:145px;
+        min-height:165px;
+        padding:12px;
+    }
+    .clue img {
+        width:125px;
+        height:125px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .stage.slide-in,
+    .stage.roll-in,
+    .stage.jump-out,
+    .stage.answer-show,
+    .stage.answer-out {
+        animation-duration:.01ms;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="brand">
+    <div class="logo">
+        <span class="w">W</span><span class="y">Y</span><span class="c">C</span><span class="f">F</span>
+        <span class="social">SOCIAL REBUS</span>
+    </div>
+    <div class="tag">THINK • GUESS • PLAY</div>
+</header>
+
+<!-- SETUP SCREEN -->
+
+<section class="panel" id="setup">
+
+    <h1 style="color: violet;">Welcome to<br>WYCF Social Rebus!</h1>
+
+    <p class="lead">
+        Two teams. Picture clues. Think, Guess and Play.
+        Set your teams and the time for each turn,
+        then let the challenge begin!
+    </p>
+
+    <div class="setup-grid">
+
+        <label class="field">
+            Team 1 name
+            <input id="team1" maxlength="24"
+                   placeholder="Enter Team 1 name" value="Team 1">
+        </label>
+
+        <label class="field">
+            Team 2 name
+            <input id="team2" maxlength="24"
+                   placeholder="Enter Team 2 name" value="Team 2">
+        </label>
+
+        <label class="field full">
+            Time for each puzzle
+
+            <input id="seconds" type="number"
+                   min="5" max="300" value="20">
+
+            <span class="hint">
+                Choose between 5 and 300 seconds.
+                Each new puzzle gets a fresh countdown.
+            </span>
+        </label>
+
+    </div>
+
+    <div class="setup-foot">
+        <span class="hint">Press Q anytime during the game to quit.</span>
+        <button class="primary" id="startBtn">START GAME →</button>
+    </div>
+
+    <div class="feature-row">
+        <span class="feature">✦ Random puzzle order</span>
+        <span class="feature">⏱ Countdown timer</span>
+        <span class="feature">🎨 3D answer reveal</span>
+        <span class="feature">🚀 Animated transitions</span>
+        <span class="feature">🏁 Automatic ending</span>
+    </div>
+
+</section>
+
+
+<!-- GAME SCREEN -->
+
+<section class="panel hidden" id="game">
+
+    <div class="game-head">
+
+        <div class="scoreline">
+            <span class="team-chip" id="chip1">Team 1</span>
+            <span class="team-chip" id="chip2">Team 2</span>
+        </div>
+
+        <div class="timer" id="timer">00:20</div>
+
+    </div>
+
+    <div class="stage" id="stage" aria-live="polite"></div>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <div class="game-controls">
+
+        <span class="hint" id="turnInfo">Get ready!</span>
+
+        <div class="controls-right">
+
+            <button class="secondary" id="restartBtn">Restart</button>
+
+            <button class="primary" id="continueBtn">
+                CONTINUE →
+            </button>
+
+        </div>
+
+    </div>
+
+    <p class="hint" style="margin:14px 0 0">
+        Press Q to end the game.
+        Press Enter to reveal the answer or continue.
+    </p>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   LOCAL IMAGE PUZZLE COLLECTION
+========================================= */
+
+/*
+   Keep all image files in the same folder
+   as this HTML file.
+
+   Example:
+   1.png
+   2.png
+   3.png
+
+   Each puzzle below uses one image.
+   The filenames are assigned automatically.
+*/
+
+let imageNumber = 1;
+
+function makePuzzle(answer, type, labels) {
+
+    return {
+        answer,
+        type,
+
+        clues: labels.map(label => ({
+            image: `${imageNumber++}.png`,
+            label: label
+        }))
+    };
+
+}
+
+
+/* =========================================
+   PUZZLE COLLECTION
+========================================= */
+
+const puzzles = [
+
+    makePuzzle("Trip Around The World", "Word", [""]),
+    makePuzzle("Long Legs", "Word", [""]),
+    makePuzzle("Advice", "Word", [""]),
+    makePuzzle("Space Man", "Word", [""]),
+    makePuzzle("Many Thanks OR Thanks a Lot", "Word", [""]),
+    makePuzzle("Download", "Word", [""]),
+    makePuzzle("Forty-Two Years", "Word", [""]),
+    makePuzzle("Excuse Me", "Word", [""]),
+    makePuzzle("No Idea", "Word", [""]),
+    makePuzzle("Big Bad Wolf", "Word", [""]),
+    makePuzzle("Forehead", "Word", [""]),
+    makePuzzle("Broken Heart", "Word", [""]),
+    makePuzzle("Teabag", "Word", [""]),
+    makePuzzle("Foreign Language", "Word", [""]),
+
+    makePuzzle("Four-Wheel Drive", "Word", [""]),
+    makePuzzle("Apple Pie", "Word", [""]),
+    makePuzzle("Up To You", "Word", [""]),
+    makePuzzle("Robin Hood", "Word", [""]),
+    makePuzzle("Design", "Word", [""]),
+    makePuzzle("Engineer", "Word", [""]),
+    makePuzzle("Vegetables", "Word", [""]),
+    makePuzzle("Afternoon Tea", "Word", [""]),
+    makePuzzle("Camping Overnight", "Word", [""]),
+    makePuzzle("Time To Go", "Word", [""]),
+    makePuzzle("Long Time No See", "Word", [""]),
+    makePuzzle("Polite", "Word", [""]),
+
+    makePuzzle("Fishing Hook", "Word", [""]),
+    makePuzzle("Farm Animal / Animal Farm", "Word", [""]),
+    makePuzzle("Touchdown", "Word", [""]),
+    makePuzzle("Honey Bee", "Word", [""]),
+    makePuzzle("Cornerstone", "Word", [""]),
+    makePuzzle("Love At First Sight", "Word", [""]),
+    makePuzzle("Freeze Over", "Word", [""]),
+    makePuzzle("Caveman / Man Cave", "Word", [""]),
+    makePuzzle("Catwalk", "Word", [""]),
+    makePuzzle("Hiking In The Woods (High King)", "Word", [""]),
+    makePuzzle("Sandbox", "Word", [""]),
+    makePuzzle("Love Birds", "Word", [""]),
+    makePuzzle("Once In My Life", "Word", [""]),
+    makePuzzle("Come Into Season", "Word", [""])
+
+];
+
+
+/* =========================================
+   GAME VARIABLES
+========================================= */
+
+const $ = id => document.getElementById(id);
+
+let teams = [];
+let duration = 20;
+let remaining = 20;
+
+let timerId = null;
+let phaseTimeout = null;
+
+let activeTeam = 0;
+let round = 0;
+
+let deck = [];
+let currentPuzzle = null;
+
+let running = false;
+let slideKind = "intro";
+let isTransitioning = false;
+
+
+/* =========================================
+   SHUFFLE PUZZLES
+========================================= */
+
+function shuffle(arr) {
+
+    const a = [...arr];
+
+    for (let i = a.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [a[i], a[j]] = [a[j], a[i]];
+
+    }
+
+    return a;
+
+}
+
+
+function makeDeck() {
+
+    deck = shuffle(puzzles);
+
+}
+
+
+function nextPuzzle() {
+
+    if (!deck.length) return false;
+
+    currentPuzzle = deck.pop();
+
+    return true;
+
+}
+
+
+/* =========================================
+   TIMER MANAGEMENT
+========================================= */
+
+function stopTimer() {
+
+    if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+    }
+
+}
+
+
+function clearPhaseTimeout() {
+
+    if (phaseTimeout) {
+        clearTimeout(phaseTimeout);
+        phaseTimeout = null;
+    }
+
+}
+
+
+function updateTimer() {
+
+    $("timer").textContent =
+        `${String(Math.floor(remaining / 60)).padStart(2, "0")}:` +
+        `${String(remaining % 60).padStart(2, "0")}`;
+
+    $("progressBar").style.transform =
+        `scaleX(${Math.max(0, remaining / duration)})`;
+
+}
+
+
+function startTimer() {
+
+    stopTimer();
+
+    remaining = duration;
+
+    updateTimer();
+
+    timerId = setInterval(() => {
+
+        if (!running || isTransitioning) return;
+
+        remaining--;
+
+        updateTimer();
+
+        if (remaining <= 0) {
+
+            stopTimer();
+
+            if (slideKind === "intro") {
+
+                advanceFromIntro();
+
+            } else if (slideKind === "puzzle") {
+
+                revealAnswer();
+
+            }
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* =========================================
+   ACTIVE TEAM
+========================================= */
+
+function setActiveChip() {
+
+    $("chip1").classList.toggle("active", activeTeam === 0);
+
+    $("chip2").classList.toggle("active", activeTeam === 1);
+
+}
+
+
+/* =========================================
+   ANIMATION HELPER
+========================================= */
+
+function animateStage(className) {
+
+    const stage = $("stage");
+
+    stage.classList.remove(
+        "slide-in",
+        "roll-in",
+        "jump-out",
+        "answer-show",
+        "answer-out"
+    );
+
+    // Restart CSS animation.
+    void stage.offsetWidth;
+
+    stage.classList.add(className);
+
+}
+
+
+/* =========================================
+   START GAME
+========================================= */
+
+function startGame() {
+
+    teams = [
+        $("team1").value.trim() || "Team 1",
+        $("team2").value.trim() || "Team 2"
+    ];
+
+    duration = Math.max(
+        5,
+        Math.min(300, Number($("seconds").value) || 20)
+    );
+
+    $("chip1").textContent = teams[0];
+    $("chip2").textContent = teams[1];
+
+    $("setup").classList.add("hidden");
+    $("game").classList.remove("hidden");
+
+    round = 0;
+    activeTeam = 0;
+
+    running = true;
+    isTransitioning = false;
+
+    makeDeck();
+
+    showIntro();
+
+}
+
+
+/* =========================================
+   INTRO SLIDE
+========================================= */
+
+function showIntro() {
+
+    stopTimer();
+    clearPhaseTimeout();
+
+    slideKind = "intro";
+
+    setActiveChip();
+
+    $("continueBtn").disabled = false;
+    $("continueBtn").textContent = "START PUZZLES →";
+
+    $("stage").innerHTML = `
+
+        <div class="round-label">
+            WYCF SOCIAL REBUS CHALLENGE
+        </div>
+
+        <div class="intro-mark">🎬 📖 🧩</div>
+
+        <div class="intro-title">Get Ready!</div>
+
+        <div class="intro-sub">
+            ${puzzles.length} puzzles are waiting for you.
+        </div>
+
+        <div class="answer-hint">
+            Think • Guess • Play
+        </div>
+
+    `;
+
+    animateStage("slide-in");
+
+    $("turnInfo").textContent =
+        "Press Start Puzzles when your teams are ready.";
+
+    startTimer();
+
+}
+
+
+/* =========================================
+   ESCAPE HTML
+========================================= */
+
+function escapeHtml(s) {
+
+    return String(s).replace(/[&<>"']/g, c => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[c]);
+
+}
+
+
+/* =========================================
+   FIRST PUZZLE / NEXT PUZZLE
+========================================= */
+
+function advanceFromIntro() {
+
+    if (!running || isTransitioning) return;
+
+    stopTimer();
+
+    if (!deck.length) {
+        endGame();
+        return;
+    }
+
+    showPuzzle();
+}
+
+
+function showPuzzle() {
+
+    if (!running) return;
+
+    if (!nextPuzzle()) {
+        endGame();
+        return;
+    }
+
+    round++;
+
+    activeTeam = (round - 1) % 2;
+
+    slideKind = "puzzle";
+
+    isTransitioning = false;
+
+    setActiveChip();
+
+    $("continueBtn").disabled = false;
+    $("continueBtn").textContent = "REVEAL ANSWER";
+
+    const clues = currentPuzzle.clues.map((c, i) => `
+
+        <div class="clue">
+
+            <img
+                src="${escapeHtml(c.image)}"
+                alt="Puzzle ${round}"
+                onerror="
+                    this.style.display='none';
+                    this.nextElementSibling.style.display='block';
+                "
+            >
+
+            <small style="display:none;color:#fb7185">
+                Image missing: ${escapeHtml(c.image)}
+            </small>
+
+        </div>
+
+        ${i < currentPuzzle.clues.length - 1
+            ? '<span class="plus">+</span>'
+            : ''
+        }
+
+    `).join("");
+
+    $("stage").innerHTML = `
+
+        <div class="round-label">
+            PUZZLE ${round} OF ${puzzles.length}
+            • ${escapeHtml(currentPuzzle.type.toUpperCase())}
+        </div>
+
+        <div class="team-title">
+            ${escapeHtml(teams[activeTeam])}'s turn
+        </div>
+
+        <div class="puzzle">
+            ${clues}
+        </div>
+
+        <div class="answer-hint">
+            What word is hidden in the picture?
+        </div>
+
+    `;
+
+    animateStage("roll-in");
+
+    $("turnInfo").textContent =
+        `Puzzle ${round} of ${puzzles.length} • ${teams[activeTeam]}`;
+
+    startTimer();
+
+}
+
+
+/* =========================================
+   REVEAL ANSWER
+   PUZZLE JUMPS OUT
+   ANSWER SHOWS FOR 4 SECONDS
+========================================= */
+
+function revealAnswer() {
+
+    if (!running || slideKind !== "puzzle" || isTransitioning) {
+        return;
+    }
+
+    isTransitioning = true;
+
+    stopTimer();
+
+    slideKind = "reveal";
+
+    $("continueBtn").disabled = true;
+    $("continueBtn").textContent = "ANSWER REVEALED";
+
+    $("turnInfo").textContent =
+        "Watch the answer reveal!";
+
+    $("timer").textContent = "ANSWER";
+
+    $("progressBar").style.transform = "scaleX(0)";
+
+    // First: puzzle jumps towards the viewer.
+
+    animateStage("jump-out");
+
+    phaseTimeout = setTimeout(() => {
+
+        if (!running) return;
+
+        // Second: display colorful 3D answer.
+
+        $("stage").innerHTML = `
+
+            <div class="answer-screen">
+
+                <div class="answer-heading">
+                    ✨ THE CORRECT ANSWER IS ✨
+                </div>
+
+                <div class="answer-text">
+                    ${escapeHtml(currentPuzzle.answer)}
+                </div>
+
+                <div class="intro-sub">
+                    Well done! Get ready for the next puzzle.
+                </div>
+
+            </div>
+
+        `;
+
+        animateStage("answer-show");
+
+        $("turnInfo").textContent =
+            `Answer: ${currentPuzzle.answer}`;
+
+        $("timer").textContent = "4 SEC";
+
+        // Hold the answer for exactly 2 seconds.
+
+        phaseTimeout = setTimeout(() => {
+
+            if (!running) return;
+
+            advanceToNextPuzzle();
+
+        }, 2000);
+
+    }, 650);
+
+}
+
+
+/* =========================================
+   ANSWER EXITS LEFT
+   NEXT PUZZLE ENTERS FROM RIGHT
+========================================= */
+
+function advanceToNextPuzzle() {
+
+    if (!running) return;
+
+    clearPhaseTimeout();
+
+    slideKind = "transition";
+
+    $("continueBtn").disabled = true;
+
+    // Answer moves out to the left.
+
+    animateStage("answer-out");
+
+    phaseTimeout = setTimeout(() => {
+
+        if (!running) return;
+
+        // STOP WHEN EVERY PUZZLE HAS BEEN DISPLAYED.
+
+        if (deck.length === 0) {
+
+            endGame();
+
+            return;
+
+        }
+
+        // Show the next puzzle.
+
+        isTransitioning = false;
+
+        showPuzzle();
+
+    }, 950);
+
+}
+
+
+/* =========================================
+   CONTINUE BUTTON
+========================================= */
+
+function continueGame() {
+
+    if (!running || isTransitioning) return;
+
+    if (slideKind === "intro") {
+
+        stopTimer();
+
+        advanceFromIntro();
+
+        return;
+
+    }
+
+    if (slideKind === "puzzle") {
+
+        // Manual reveal also shows the answer.
+
+        revealAnswer();
+
+    }
+
+}
+
+
+/* =========================================
+   GAME END SCREEN
+========================================= */
+
+function endGame() {
+
+    stopTimer();
+    clearPhaseTimeout();
+
+    running = false;
+    isTransitioning = false;
+
+    slideKind = "end";
+
+    $("continueBtn").disabled = true;
+    $("continueBtn").textContent = "GAME COMPLETED";
+
+    $("stage").classList.remove(
+        "slide-in",
+        "jump-out",
+        "answer-show",
+        "answer-out"
+    );
+
+    $("stage").innerHTML = `
+
+        <div class="end-screen">
+
+            <div class="intro-mark">🏆 🎉 🏁</div>
+
+            <div class="intro-title">
+                All Puzzles Completed!
+            </div>
+
+            <p class="intro-sub">
+                Congratulations!
+                You have successfully displayed
+                all ${puzzles.length} WYCF Social Rebus puzzles.
+            </p>
+
+            <div class="final-count">
+                ${round} / ${puzzles.length} puzzles displayed
+            </div>
+
+            <button class="primary" id="playAgainBtn">
+                PLAY AGAIN
+            </button>
+
+        </div>
+
+    `;
+
+    $("playAgainBtn").addEventListener(
+        "click",
+        backToSetup
+    );
+
+    $("turnInfo").textContent =
+        "The slideshow has stopped. All puzzles completed.";
+
+    $("timer").textContent = "END";
+
+    $("progressBar").style.transform = "scaleX(0)";
+
+}
+
+
+/* =========================================
+   QUIT GAME
+========================================= */
+
+function quitGame() {
+
+    if (!running) return;
+
+    endGame();
+
+}
+
+
+/* =========================================
+   BACK TO SETUP
+========================================= */
+
+function backToSetup() {
+
+    stopTimer();
+    clearPhaseTimeout();
+
+    running = false;
+    isTransitioning = false;
+
+    $("game").classList.add("hidden");
+    $("setup").classList.remove("hidden");
+
+}
+
+
+/* =========================================
+   RESTART GAME
+========================================= */
+
+function restartGame() {
+
+    if (!running) return;
+
+    stopTimer();
+    clearPhaseTimeout();
+
+    isTransitioning = false;
+
+    round = 0;
+    activeTeam = 0;
+
+    makeDeck();
+
+    showIntro();
+
+}
+
+
+/* =========================================
+   BUTTON EVENTS
+========================================= */
+
+$("startBtn").addEventListener("click", startGame);
+
+$("continueBtn").addEventListener("click", continueGame);
+
+$("restartBtn").addEventListener("click", restartGame);
+
+
+/* =========================================
+   KEYBOARD CONTROLS
+========================================= */
+
+document.addEventListener("keydown", e => {
+
+    if ($("game").classList.contains("hidden")) return;
+
+    if (e.key.toLowerCase() === "q") {
+
+        quitGame();
+
+    }
+
+    if (e.key === "Enter") {
+
+        continueGame();
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
